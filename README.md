@@ -17,6 +17,12 @@ uvicorn main:app --reload
 
 The interactive API documentation is at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
 
+## Deploying on Vercel
+
+Vercel detects this root `main.py` FastAPI app and installs the packages from `requirements.txt`. Push these files, then redeploy the latest commit in Vercel. The app uses `/tmp/comfortsignal` on Vercel so startup does not try to write into the read-only deployment bundle.
+
+**Vercel `/tmp` storage is temporary and isolated to a function instance.** The SQLite database and uploaded media may disappear between invocations, and separate instances will not share them. Use a hosted PostgreSQL database and persistent object storage before using Vercel for durable accounts, patient information, or media. The local SQLite setup is for local development and demo use only.
+
 Create an account with name, email, and a password of at least eight characters. Email is used for sign-in; this local demo does not send email. Save patient details and a normal face baseline before a check. Save a normal voice recording as well before choosing voice. Browser camera and microphone access require localhost or HTTPS.
 
 ## What the simulation does

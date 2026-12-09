@@ -7,6 +7,7 @@ import json
 import os
 import secrets
 import sqlite3
+import tempfile
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,11 +20,16 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 ROOT = Path(__file__).parent
-DATA = ROOT / "data"
+if os.getenv("VERCEL"):
+    # Vercel's deployment filesystem is read-only. /tmp is writable but ephemeral;
+    # use a managed database/object store for durable production records.
+    DATA = Path(tempfile.gettempdir()) / "comfortsignal"
+else:
+    DATA = Path(os.getenv("COMFORTSIGNAL_DATA_DIR", str(ROOT / "data")))
 UPLOADS = DATA / "uploads"
 DB_PATH = DATA / "comfort.db"
-DATA.mkdir(exist_ok=True)
-UPLOADS.mkdir(exist_ok=True)
+DATA.mkdir(parents=True, exist_ok=True)
+UPLOADS.mkdir(parents=True, exist_ok=True)
 app = FastAPI(title="ComfortSignal", description="A simulated, non-diagnostic comfort monitoring prototype.")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
